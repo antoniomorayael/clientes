@@ -21,7 +21,7 @@
   let disco; // si el navegador no deja guardar, la demo funciona igual pero se pierde al cerrar
   const abrirDisco = () => disco ??= (async () => { const r = indexedDB.open('trama', 1); r.onupgradeneeded = () => r.result.createObjectStore('base'); return espera(r); })().catch(e => { console.warn('Sin almacenamiento local', e); return null; });
   const almacen = async modo => (await abrirDisco())?.transaction('base', modo).objectStore('base');
-  const leer = async k => { const a = await almacen('readonly'); return a && espera(a.get(k)); };
+  const leer = async k => { try { const a = await almacen('readonly'); return a && await espera(a.get(k)); } catch (e) { console.warn('No se pudo leer', e); disco = Promise.resolve(null); } };
   const escribir = async (v, bytes) => { const a = await almacen('readwrite'); if (!a) return; await new Promise((ok, no) => { const t = a.transaction; t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); a.clear(); a.put(v, VERSION + ':v'); a.put(bytes, VERSION + ':datos'); }); };
 
   // ---------- Base ----------
@@ -38,9 +38,20 @@
   };
   // Todas las pestañas y marcos comparten la base: se turnan, y cada uno relee si otro la cambió.
   let fila = Promise.resolve();
-  const turno = f => navigator.locks ? navigator.locks.request('trama-base', f) : fila = fila.catch(() => {}).then(f);
+  const enFila = f => fila = fila.catch(() => {}).then(f);
+  // Hay navegadores que bloquean los candados o el almacenamiento: entonces cada pantalla usa su propia base en memoria.
+  const turno = async f => {
+    if (!navigator.locks) return enFila(f);
+    let empezo = false;
+    try { return await navigator.locks.request('trama-base', () => { empezo = true; return f(); }); }
+    catch (e) { if (empezo) throw e; console.warn('Sin candados', e); return enFila(f); }
+  };
+  const cargarSQL = async () => {
+    if (typeof WebAssembly === 'undefined') throw Object.assign(new Error('Este navegador no permite ejecutar la demo. Ábrela en Chrome, Edge, Firefox o Safari actualizados.'), { n: 501 });
+    for (let k = 1; ; k++) try { return await initSqlJs({ locateFile: n => 'sqljs/' + n }); } catch (e) { if (k === 3) throw e; await new Promise(r => setTimeout(r, 400 * k)); }
+  };
   const conBase = f => turno(async () => {
-    SQL ??= await initSqlJs({ locateFile: n => 'sqljs/' + n });
+    SQL ??= await cargarSQL();
     const v = await leer(VERSION + ':v');
     if (!base || v && v !== tengo) { const bytes = v && await leer(VERSION + ':datos'); usar(bytes); tengo = v; }
     if (!nucleo) { nucleo = MODULOS('./nucleo')({ bd, cripto, esquema: ESQUEMA }); admin = MODULOS('./admin')(nucleo.interno); }
@@ -49,7 +60,7 @@
   });
 
   // ---------- Avisos entre pantallas (en lugar de los eventos del servidor) ----------
-  const oyentes = new Set(), canal = 'BroadcastChannel' in window ? new BroadcastChannel('trama') : null;
+  const oyentes = new Set(), canal = (() => { try { return new BroadcastChannel('trama'); } catch { return null; } })();
   const repartir = ({ cliente, origen }) => { for (const o of oyentes) if (o.id && (o.id === cliente || o.id === '*' || cliente === '*')) o.onmessage?.({ data: JSON.stringify(cliente === '*' && o.id !== '*' ? 'catalogo' : origen || '') }); };
   const avisar = (cliente, origen) => { const m = { cliente, origen }; canal?.postMessage(m); setTimeout(() => repartir(m)); };
   if (canal) canal.onmessage = e => repartir(e.data);
