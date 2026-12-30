@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Trama app y portal</title>
+<meta name="claude:search" content="Prototipo navegable de la app Android y el portal web de un proveedor de internet ficticio llamado Trama. Permite recorrer acceso, registro, inicio, red, cine, utilidades y perfil en un teléfono y un navegador simulados. Diseño petróleo con acento coral; mockup interactivo de portal de clientes ISP.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Onest;src:url(fuentes/onest.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#cfeeea,#0b2a2f);--ink:light-dark(#06282d,#e8f4f3);--capa:light-dark(#b4dfda,#174047)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Onest,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:12px 20px;padding:12px 24px;flex-wrap:wrap}
+h1{font-size:18px;margin:0;letter-spacing:-.02em;margin-right:auto}
+button,select{font:inherit;color:inherit;border:0;min-height:44px;border-radius:12px;padding:0 16px;font-weight:600;cursor:pointer;background:none}
+select{background:var(--capa)}.seg{display:flex;background:var(--capa);border-radius:14px;padding:3px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid #ff6a4d;outline-offset:2px}
+#mesa{flex:1;display:flex;justify-content:center;align-items:center;gap:32px;padding:4px 24px 20px}
+.caja{position:relative;flex:none}.caja[hidden]{display:none}.eq{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#10191b}
+iframe{border:0;display:block;width:100%;background:#fff}
+#tel{width:414px;height:880px;border-radius:52px;border:11px solid #10191b;box-shadow:0 0 0 2px #4d5f62,0 26px 50px #03191d59}
+#tel .est{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;color:#fff;font-size:14px;font-weight:600;position:relative}
+#tel .est::after{content:"";position:absolute;left:50%;top:11px;width:15px;height:15px;border-radius:50%;background:#000;transform:translateX(-50%)}#tel iframe{height:820px}
+#web,#pan{width:1280px;height:840px;border-radius:16px;box-shadow:0 26px 50px #03191d59;background:#10191b}
+.eq .url{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;color:#cfdcdc;font-size:15px}.eq .url i{width:12px;height:12px;border-radius:50%;background:#4d5f62}.eq .url span{margin-left:14px;background:#263336;border-radius:9px;padding:4px 16px;width:420px}#web iframe,#pan iframe{height:796px}
+@media(max-width:600px){header{display:none}#mesa{padding:0;display:block}.caja{width:100%!important;height:100%!important}#tel{position:static;transform:none!important;width:100%;height:100%;border:0;border-radius:0;box-shadow:none}#tel .est{display:none}#tel iframe{height:100%}#cw,#cp{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Trama, prototipo</h1>
+<select id="cli" aria-label="Cliente de ejemplo"><option value="TR-204518">Mariana, factura por pagar</option><option value="TR-310775">Óscar, servicio suspendido</option><option value="TR-427190">Lucía, pagado por adelantado</option></select>
+<select id="pant" aria-label="Ir a una pantalla"><optgroup label="Acceso"><option value="login">Entrar</option><option value="registro">Registro</option><option value="actualizacion">Actualización</option></optgroup><optgroup label="Principales"><option value="inicio">Inicio</option><option value="notificaciones">Notificaciones</option><option value="red">Red</option><option value="cine">Cine</option><option value="tv">TV en vivo</option><option value="utilidades">Utilidades</option><option value="perfil">Perfil</option><option value="facturas">Mis facturas</option></optgroup><optgroup label="Dentro de Utilidades"><option value="parental">Control parental</option><option value="reportar">Reportar falla</option><option value="tecnico">Mi técnico</option><option value="reportes">Mis reportes</option><option value="wifi">Mi red Wi-Fi</option><option value="ayuda">Hilo, asistente</option><option value="sucursales">Sucursales</option><option value="pase">Pase preferente</option></optgroup></select>
+<div class="seg" role="group" aria-label="Vista"><button data-v="tel">App</button><button data-v="web">Portal</button><button data-v="ambos">Ambos</button><button data-v="empresa">Empresa</button></div>
+<button id="cero">Reiniciar</button></header>
+<div id="mesa">
+<div class="caja" id="ct"><div class="eq" id="tel"><div class="est"><span>12:40</span><span>87 %</span></div><iframe title="App Android" src="app.html?demo=TR-204518#login"></iframe></div></div>
+<div class="caja" id="cw"><div class="eq" id="web"><div class="url"><i></i><i></i><i></i><span>portal.trama.example</span></div><iframe title="Portal web" src="app.html?demo=TR-204518#inicio"></iframe></div></div>
+<div class="caja" id="cp" hidden><div class="eq web" id="pan"><div class="url"><i></i><i></i><i></i><span>panel.trama.example</span></div><iframe title="Panel de la empresa"></iframe></div></div>
+</div>
+<script>
+{
+const $=q=>document.querySelector(q),fr=[...document.querySelectorAll('#ct iframe,#cw iframe')],panel=$('#cp iframe');let vista=innerWidth>1000?'ambos':'tel';
+function medir(){
+  const t=$('#ct'),w=$('#cw'),p=$('#cp'),m=$('#mesa'),W=m.clientWidth-48,H=m.clientHeight-24,movil=innerWidth<=600;
+  t.hidden=!movil&&vista==='web';w.hidden=movil||vista==='tel'||vista==='empresa';p.hidden=movil||vista!=='empresa';if(!p.hidden&&!panel.src)panel.src='panel.html';
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vista));if(movil)return;
+  let kt=Math.min(H/880,W/414,1),kw=Math.min(H/840,W/1280,1);
+  if(vista==='ambos'||vista==='empresa')kw=Math.max(.2,Math.min(H/840,(W-32-414*kt)/1280));
+  for(const[c,e,k,a,b]of[[t,$('#tel'),kt,414,880],[w,$('#web'),kw,1280,840],[p,$('#pan'),kw,1280,840]]){c.style.width=a*k+'px';c.style.height=b*k+'px';e.style.transform=`scale(${k})`}
+}
+const ro=new ResizeObserver(medir);ro.observe($('#mesa'));
+$('.seg').onclick=e=>{const v=e.target.dataset.v;if(v){vista=v;medir()}};
+const abre=(k,r)=>`app.html?demo=${$('#cli').value}&v=${Date.now()}#${r}`;
+const ir=r=>fr.forEach(f=>{f.contentWindow.location.hash=r});
+$('#cli').onchange=()=>{fr.forEach((f,k)=>{f.src=abre(k,'inicio')});$('#pant').value='inicio'};
+$('#pant').onchange=e=>ir(e.target.value);
+addEventListener('message',e=>{const r=e.data?.trama;if(r&&(e.source===fr[vista==='web'?1:0].contentWindow)&&$(`#pant option[value="${CSS.escape(r)}"]`))$('#pant').value=r});
+$('#cero').onclick=async()=>{await fetch('/api/reiniciar',{method:'POST'});fr.forEach((f,k)=>{f.src=abre(k,k?'inicio':'login')})};
+medir();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="petroleo">#06363D</color>
+    <style name="Trama" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/petroleo</item>
+        <item name="android:colorAccent">#FF6A4D</item>
+    </style>
+</resources>
